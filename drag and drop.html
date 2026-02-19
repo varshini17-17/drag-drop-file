@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Drag & Drop File Upload</title>
+
+  <style>
+    body{
+      font-family: Arial;
+      background:#111;
+      color:white;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      height:100vh;
+      margin:0;
+    }
+
+    .upload-box{
+      width:350px;
+      padding:20px;
+      border:2px dashed green;
+      border-radius:10px;
+      text-align:center;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .upload-box.dragover{
+      background:rgba(0,255,0,0.1);
+      border-color:lime;
+    }
+
+    input{
+      display:none;
+    }
+
+    img{
+      margin-top:10px;
+      max-width:100%;
+      border-radius:10px;
+    }
+
+    .file-name{
+      margin-top:10px;
+      font-size:14px;
+      color:lightgreen;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="upload-box" id="uploadBox">
+  <p>Drag & Drop file here</p>
+  <p>or Click to Upload</p>
+  <input type="file" id="fileInput">
+  <div class="file-name" id="fileName"></div>
+  <img id="preview">
+</div>
+
+<script>
+const box = document.getElementById("uploadBox");
+const input = document.getElementById("fileInput");
+const preview = document.getElementById("preview");
+const fileName = document.getElementById("fileName");
+
+// click → open file chooser
+box.addEventListener("click", () => input.click());
+
+// when file selected
+input.addEventListener("change", () => {
+  handleFile(input.files[0]);
+});
+
+// drag events
+box.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  box.classList.add("dragover");
+});
+
+box.addEventListener("dragleave", () => {
+  box.classList.remove("dragover");
+});
+
+box.addEventListener("drop", (e) => {
+  e.preventDefault();
+  box.classList.remove("dragover");
+  handleFile(e.dataTransfer.files[0]);
+});
+
+// function to handle file
+function handleFile(file){
+  if(!file) return;
+
+  fileName.textContent = "File: " + file.name;
+
+  // show preview if image
+  if(file.type.startsWith("image/")){
+    const reader = new FileReader();
+    reader.onload = () => preview.src = reader.result;
+    reader.readAsDataURL(file);
+  } else {
+    preview.src = "";
+  }
+}
+</script>
+
+</body>
+</html>
